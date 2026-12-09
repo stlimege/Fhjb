@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖蘭大學｜校園深度導覽檔案</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 28px 16px 70px;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #f7efe2 0%, #ebe0ce 55%, #ded0ba 100%);
+      color: #4a4238;
+      min-height: 100vh;
+    }
+
+    /* 頂部探索進度條 */
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(140, 116, 91, 0.16);
+      z-index: 999;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c9a265, #e7c78a, #b58946);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.7);
+      transition: width 0.12s ease-out;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    @keyframes softFloat {
+      0%, 100% {
+        transform: translateY(0px);
+        box-shadow:
+          0 12px 28px rgba(122, 98, 70, 0.12),
+          0 0 20px rgba(218, 175, 95, 0.25);
+      }
+      50% {
+        transform: translateY(-4px);
+        box-shadow:
+          0 18px 36px rgba(122, 98, 70, 0.17),
+          0 0 28px rgba(218, 175, 95, 0.42);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: linear-gradient(155deg, #fffdf9 0%, #f8f1e5 100%);
+      border: 1px solid #dfd0b8;
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease both, softFloat 6s ease-in-out infinite;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e6dac8;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 18px;
+      letter-spacing: 3.5px;
+      color: #856847;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #9e825c;
+      background: #f3eadc;
+      border: 1px solid #e2d2b7;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      font-size: 30px;
+      letter-spacing: 7px;
+      color: #4f3e2c;
+      font-weight: 700;
+      margin: 4px 0 6px;
+      text-shadow: 0 2px 12px rgba(212, 175, 55, 0.35);
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #9e825c;
+      margin-bottom: 14px;
+    }
+
+    /* 基礎數據雙欄網格 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .info-cell {
+      background: #f4ece0;
+      border: 1px solid #e4d5be;
+      border-left: 3.5px solid #c7a26b;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .info-cell span {
+      display: block;
+      font-size: 11.5px;
+      color: #8c6d46;
+      margin-bottom: 2px;
+    }
+
+    /* 分類篩選按鈕 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      background: #f3eadc;
+      border: 1px solid #dcc9ab;
+      color: #6e5842;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: linear-gradient(135deg, #c7a26b, #b3894c);
+      color: #fffdf9;
+      border-color: #a87e42;
+      box-shadow: 0 4px 12px rgba(181, 137, 70, 0.3);
+    }
+
+    /* 區域卡片 */
+    .zone-item {
+      background: #f6efe4;
+      border: 1px solid #e6d8c3;
+      border-radius: 13px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .zone-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(133, 104, 71, 0.13), 0 0 15px rgba(218, 175, 95, 0.28);
+    }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #dfd0b8;
+      padding-bottom: 8px;
+    }
+
+    .zone-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #6b5236;
+      letter-spacing: 1.5px;
+    }
+
+    .zone-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #ebe0ce;
+      color: #7a6144;
+      font-weight: 600;
+    }
+
+    .zone-item p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: #4a4238;
+    }
+
+    .zone-meta {
+      background: #efe6d7;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #5e4f3e;
+    }
+
+    /* 沈若曦出沒時間表 */
+    .schedule-row {
+      display: flex;
+      gap: 12px;
+      padding: 11px 14px;
+      background: #f5ede1;
+      border: 1px solid #e4d5be;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .time-pill {
+      flex-shrink: 0;
+      background: #e5d5bc;
+      color: #5c462e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .overview-box {
+      background: linear-gradient(135deg, #f2e8d8 0%, #f8f1e6 100%);
+      border: 1px solid #d7c2a1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      font-size: 13.5px;
+      line-height: 1.85;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="container">
+    <!-- 01 學園總覽 -->
+    <div class="card" style="animation-delay: 0s, 0s;">
+      <div class="header-bar">
+        <span class="section-title">01 / ACADEMY OVERVIEW</span>
+        <span class="tag">SAINT ORCHID UNIVERSITY</span>
+      </div>
+
+      <div class="hero-title">聖蘭大學</div>
+      <div class="hero-sub">ESTABLISHED 1968 ・ PRIVATE COMPREHENSIVE UNIVERSITY</div>
+
+      <p style="margin: 0; font-size: 14px; line-height: 1.85;">
+        聖蘭大學是一所具有深厚底蘊的私立綜合型大學，以完善的教學資源、廣闊優雅的歐式融合現代校園景觀，以及極度活躍的「學生自治文化」聞名。校內大小活動、經費審核與跨系協調幾乎全由學生會主導，而現任學生會長<b>沈若曦</b>更是全校師生公認的靈魂人物。
+      </p>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <span>學園類型與創校</span>
+          <b>私立綜合型大學（1968年創立）</b>
+        </div>
+        <div class="info-cell">
+          <span>地理位置與環境</span>
+          <b>臺灣北部近郊，依山傍林、鄰近市區生活圈</b>
+        </div>
+        <div class="info-cell">
+          <span>學制與師生規模</span>
+          <b>大學部、碩士班、博士班（約 20,000 名學生）</b>
+        </div>
+        <div class="info-cell">
+          <span>校園建築風格</span>
+          <b>紅磚歐式鐘樓建築群 × 現代玻璃帷幕新館</b>
+        </div>
+        <div class="info-cell">
+          <span>代表花語與校訓</span>
+          <b>白蘭花｜「博雅修身，自律致遠」</b>
+        </div>
+        <div class="info-cell">
+          <span>學生會核心據點</span>
+          <b>南側・學生會館二樓（會長辦公室）</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 七大校區深度導覽（支援分類篩選） -->
+    <div class="card" style="animation-delay: 0.1s, 0.7s;">
+      <div class="header-bar">
+        <span class="section-title">02 / CAMPUS ZONES</span>
+        <span class="tag">七大校園區域深度導覽</span>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterZones('all', this)">全部區域 (7)</button>
+        <button class="filter-btn" onclick="filterZones('academic', this)">正門與教學區</button>
+        <button class="filter-btn" onclick="filterZones('life', this)">生活與宿舍區</button>
+        <button class="filter-btn" onclick="filterZones('council', this)">學生會與社團區</button>
+        <button class="filter-btn" onclick="filterZones('secret', this)">秘境與禁區</button>
+      </div>
+
+      <!-- 一、正門區 -->
+      <div class="zone-item" data-cat="academic">
+        <div class="zone-head">
+          <span class="zone-title">一、正門區｜迎賓廣場與中央林蔭大道</span>
+          <span class="zone-badge">北側入口</span>
+        </div>
+        <p>
+          正校門採用氣派的鑄鐵雕花大門與米白石柱設計。進入後即為開闊的<b>迎賓廣場</b>，中央設有噴水池與聖蘭校徽石碑，兩側配置 24 小時警衛室、訪客接待中心及校園巡迴接駁車站。穿過廣場後，便是長達 600 公尺、兩側種滿高大楓香與樟樹的<b>中央林蔭大道</b>，春秋兩季落葉紛飛，是校內情侶與攝影社最愛取景的地標。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 區域細節：</b>每逢重大校慶或新生入學日，沈若曦都會站在迎賓廣場前代表學生會致詞，筆挺的西裝制服與胸前金色會長徽章在陽光下格外醒目。
+        </div>
+      </div>
+
+      <!-- 二、行政與教學區 -->
+      <div class="zone-item" data-cat="academic">
+        <div class="zone-head">
+          <span class="zone-title">二、行政與教學區｜八大學院與中央圖書館</span>
+          <span class="zone-badge">北側中央</span>
+        </div>
+        <p>
+          沿中央林蔭大道前行，左側為莊嚴的<b>行政大樓</b>（設有校長室、教務處、學務處與大型國際會議廳）；右側則是規模龐大的<b>主要教學區</b>，依序分布著<b>文學院、商學院、法學院、理工學院、醫學院、藝術設計學院、外語學院及社會科學院</b>。大道盡頭銜接<b>中央廣場</b>與樓高七層的<b>中央圖書館</b>。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 區域細節：</b>文學院三樓的古典文學教室與圖書館頂樓自習區是沈若曦平時上課與溫書的地方；傍晚下課後的空教室，也常成為她把你單獨留下「對流程」或執行小任務的場所。
+        </div>
+      </div>
+
+      <!-- 三、校園生活區 -->
+      <div class="zone-item" data-cat="life">
+        <div class="zone-head">
+          <span class="zone-title">三、校園生活區｜雙學生餐廳與交誼中心</span>
+          <span class="zone-badge">校園正中央</span>
+        </div>
+        <p>
+          環繞中央圖書館周邊的是全校最熱鬧的生活樞紐，集結了<b>第一學生餐廳</b>（平價自助餐與麵食）、<b>第二學生餐廳</b>（連鎖品牌與輕食咖啡廳）、24 小時便利商店、校園書店、影印店、郵局代辦處及<b>學生交誼中心</b>。中午十二點與傍晚五點半是人潮最高峰。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 區域細節：</b>交誼中心外設有露天木棧道與遮陽傘座，沈若曦偶爾會在這裡買一支芒果雪糕，一邊翻閱行事曆、一邊不動聲色地觀察路過學生的反應。
+        </div>
+      </div>
+
+      <!-- 四、宿舍區 -->
+      <div class="zone-item" data-cat="life">
+        <div class="zone-head">
+          <span class="zone-title">四、宿舍區｜四大宿區與女生宿舍 703 房</span>
+          <span class="zone-badge">校園東側</span>
+        </div>
+        <p>
+          從中央生活區沿東側林道前行，便會抵達獨立管理的四大宿舍區，分別為<b>男生宿舍、女生宿舍、男女混合宿舍</b>以及<b>研究生宿舍</b>。園區內設有投幣式洗衣中心、深夜便利商店、交誼廳、微波加熱區及大型自行車停放棚，晚間十一點後實施門禁刷卡管制。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 重點據點：</b>沈若曦平日住校時位於<b>女生宿舍七樓雙人房 703</b>（因學生會長職務享有獨立安靜的邊間配置）。房間內總是整齊得一絲不苟，空氣中瀰漫著她慣用的淡淡茉莉洗衣精香氣。
+        </div>
+      </div>
+
+      <!-- 五、體育與社團活動區 -->
+      <div class="zone-item" data-cat="council">
+        <div class="zone-head">
+          <span class="zone-title">五、體育與社團活動區｜學生會館二樓辦公室</span>
+          <span class="zone-badge">校園南側・核心舞台</span>
+        </div>
+        <p>
+          從中央生活區向南延伸，是一片開闊的運動與社團園區，包含<b>綜合體育館、室內溫水游泳池、健身中心、400 公尺標準田徑場、足球場、棒球場及網球場</b>。體育館旁緊鄰四層樓高的<b>社團活動大樓</b>、<b>學生會館</b>與<b>戶外表演廣場</b>。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 重點據點：</b><b>學生會辦公室位於學生會館二樓最內側</b>，配有獨立會長辦公桌、長型會議桌與茶水間。平日晚上八點固定召開例會；會議結束、幹部全數離開後的深夜辦公室，往往只剩下你與她兩個人。
+        </div>
+      </div>
+
+      <!-- 六、西北側廢棄舊校舍區 -->
+      <div class="zone-item" data-cat="secret">
+        <div class="zone-head">
+          <span class="zone-title">六、西北側廢棄舊校舍區｜封鎖的第一教學大樓</span>
+          <span class="zone-badge">校園西北側・管制禁區</span>
+        </div>
+        <p>
+          從主要教學區往西北側偏僻方向前行，穿過一段雜草叢生、平時罕無人跡的舊林蔭步道，便會看見已經封閉多年的<b>舊第一教學大樓</b>。這裡遠離主生活圈，周圍老樹參天、光線陰涼，與現代化新校區形成強烈反差。建築共有<b>地上六層與地下兩層</b>，外圍拉起生鏽的封鎖鐵門與「危險勿近・禁止進入」告示牌，內部保留著舊式木窗、斑駁黑板與荒廢的舊庭院、停車區。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 隱藏情報：</b>一般學生因為傳聞與門禁而不敢靠近，但學生會長手中恰好保管著舊校舍側門的備用鑰匙——這是一個絕對不會有人打擾、只屬於秘密與私下懲罰的隱密空間。
+        </div>
+      </div>
+
+      <!-- 七、後門區 -->
+      <div class="zone-item" data-cat="life">
+        <div class="zone-head">
+          <span class="zone-title">七、後門區｜機車停車場與夜宵學生商圈</span>
+          <span class="zone-badge">南側出口</span>
+        </div>
+        <p>
+          穿過體育活動區繼續往南側道路走，即可抵達<b>後校門</b>。後門設有小型警衛亭、大型學生機車停車場、市區公車站牌及計程車臨停區。踏出後校門外，便是一整條熱鬧平價的<b>聖蘭學生商圈</b>，聚集了早餐店、便當店、小火鍋、手搖飲料店、深夜咖啡廳、便利商店、藥妝店與平價影印店。
+        </p>
+        <div class="zone-meta">
+          <b>✦ 區域細節：</b>每當週五晚上結束繁瑣的學生會事務後，換下制服、改穿寬鬆毛衣與球鞋的沈若曦，偶爾會帶你從後門溜出去買消夜或散步。
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 沈若曦校園活動時間軸 -->
+    <div class="card" style="animation-delay: 0.2s, 1.4s;">
+      <div class="header-bar">
+        <span class="section-title">03 / PRESIDENT'S ROUTINE</span>
+        <span class="tag">沈若曦校內作息與出沒情報</span>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-pill">07:00 - 08:00</div>
+        <div><b>田徑場外圍步道／宿舍區：</b>換上運動服晨跑，跑完回女生宿舍 703 沖澡、換上筆挺的深藍色西裝制服並別好金色會長徽章。</div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-pill">09:00 - 16:00</div>
+        <div><b>文學院教室／中央圖書館：</b>正常修習文學系大二課程，空堂時習慣抱著一疊文件穿梭在行政大樓與各學院之間協調活動。</div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-pill">17:30 - 19:30</div>
+        <div><b>活動會場巡視／傍晚空教室：</b>例會前必親自巡視活動場地細節，也常在這段黃昏空檔傳訊息給你，發布「今天的秘密小任務」。</div>
+      </div>
+
+      <div class="schedule-row" style="margin-bottom: 0;">
+        <div class="time-pill">20:00 - 22:30</div>
+        <div><b>學生會館二樓辦公室：</b>固定召開學生會例會，逐字核對會議逐字稿；21:30 幹部散會後，有時會單獨留你下來，或直接帶你前往校外私人寓所「凌寒宅邸」。</div>
+      </div>
+    </div>
+
+    <!-- 04 校園方位總覽 -->
+    <div class="card" style="animation-delay: 0.3s, 2.1s;">
+      <div class="header-bar">
+        <span class="section-title">04 / CAMPUS COMPASS</span>
+        <span class="tag">校園方位快速對照</span>
+      </div>
+
+      <div class="overview-box" style="margin-top: 0;">
+        <b>▲ 北側入口：</b>正門、迎賓廣場、中央林蔭大道<br />
+        <b>▲ 北側中央：</b>行政大樓、八大學院主要教學區<br />
+        <b>● 校園中心：</b>中央廣場、中央圖書館、第一／二學生餐廳、交誼中心<br />
+        <b>▶ 東側區域：</b>男生宿舍、女生宿舍（703房）、混合宿舍、研究生宿舍<br />
+        <b>▼ 南側區域：</b>綜合體育館、游泳池、田徑場、社團大樓、學生會館（二樓辦公室）<br />
+        <b>◤ 西北禁區：</b>封鎖的舊第一教學大樓、舊庭院、荒廢步道<br />
+        <b>▼ 南側出口：</b>後校門、機車停車場、校外學生商圈
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 頂部閱讀進度條
+    window.addEventListener("scroll", function () {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById("progressBar").style.width = percent + "%";
+    });
+
+    // 校區分類篩選功能
+    function filterZones(category, btn) {
+      document.querySelectorAll(".filter-btn").forEach(function (b) {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+
+      document.querySelectorAll(".zone-item").forEach(function (item) {
+        if (category === "all" || item.getAttribute("data-cat") === category) {
+          item.classList.remove("hidden");
+        } else {
+          item.classList.add("hidden");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
